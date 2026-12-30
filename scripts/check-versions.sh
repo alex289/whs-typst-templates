@@ -10,6 +10,7 @@ YELLOW='\033[0;33m'
 NC='\033[0m'
 
 info() { printf '%bINFO: %s%b\n' "$GREEN" "$1" "$NC"; }
+warn() { printf '%bWARN: %s%b\n' "$YELLOW" "$1" "$NC"; }
 error() { printf '%bERROR: %s%b\n' "$RED" "$1" "$NC" >&2; }
 
 get_package_value() {

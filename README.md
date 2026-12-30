@@ -32,8 +32,10 @@ When contributing make sure to format all files with [typstyle](https://github.c
 
 ```bash
 # In the root directory of the repository
-typstyle format-all templates
+typstyle -i templates
 ```
+
+If you have [just](https://github.com/casey/just) installed, you can run `just --list` to see common tasks (`just fmt`, `just build`, `just check`, `just sync`).
 
 ## Syncing a release
 

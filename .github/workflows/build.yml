@@ -1,14 +1,26 @@
 name: Render Paper
+
 on:
-  workflow_dispatch:
   push:
+    branches: [main]
     tags:
       - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   render-paper:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         type: [thesis, assignment]
     steps:
@@ -18,33 +30,31 @@ jobs:
       - name: Install Typst
         uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
         with:
-          cache-dependency-path: templates/${{ matrix.type }}/template/lib.typ
+          typst-version: latest
+
+      - name: Cache Typst preview packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/typst/packages/preview
+          key: typst-preview-packages-${{ runner.os }}-${{ matrix.type }}-${{ hashFiles(format('templates/{0}/template/**/*.typ', matrix.type)) }}
+          restore-keys: |
+            typst-preview-packages-${{ runner.os }}-${{ matrix.type }}-
 
       - name: Install document fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-texgyre fonts-firacode
 
-      - name: Read version from typst.toml
-        id: read_toml
-        run: |
-          VERSION=$(grep '^version' templates/${{ matrix.type }}/typst.toml | sed 's/version = "\(.*\)"/\1/')
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Replace preview with local names in example
-        run: sed -i -e 's/preview/local/g' "${{ github.workspace }}/templates/${{ matrix.type }}/example/main.typ"
-
-      - name: Create target directory
-        run: mkdir -p ~/.local/share/typst/packages/local/modern-whs-${{ matrix.type }}/${{ steps.read_toml.outputs.value}}
-
-      - name: Copy package to data directory
-        run: cp -r templates/${{ matrix.type }}/. ~/.local/share/typst/packages/local/modern-whs-${{ matrix.type }}/${{ steps.read_toml.outputs.value}}/
-
       - name: Render Paper
-        run: typst compile templates/${{ matrix.type }}/example/main.typ ${{ matrix.type }}.pdf --font-path /usr/share/texmf/fonts/opentype
+        env:
+          TYPST_FONT_PATHS: /usr/share/texmf/fonts/opentype
+          OUT_DIR: .
+        run: bash scripts/build-examples.sh "${{ matrix.type }}"
 
       - name: Upload Paper
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.type }}
           path: ${{ matrix.type }}.pdf
+          retention-days: 14
+          if-no-files-found: error

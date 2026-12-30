@@ -1,19 +1,49 @@
 name: Check template versions
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check-versions:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check script syntax
-        run: bash -n sync.sh && bash -n scripts/check-versions.sh
+        run: bash -n sync.sh scripts/check-versions.sh scripts/build-examples.sh
+
+      - name: Lint shell scripts
+        run: shellcheck -x sync.sh scripts/check-versions.sh scripts/build-examples.sh
 
       - name: Check example versions
         run: bash scripts/check-versions.sh
 
       - name: Test sync workflow
         run: python3 -m unittest discover -s tests -v
+
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Typst formatting
+        uses: typstyle-rs/typstyle-action@9d664ac8abb76b15bd98172d182e467e24f6de08 # v1.0.2
+        with:
+          opts: --diff
+          inputs: templates

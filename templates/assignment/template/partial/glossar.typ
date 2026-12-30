@@ -1,11 +1,7 @@
-#import "@preview/glossarium:0.5.10": (
-  register-glossary,
-  print-glossary,
-)
+#import "@preview/glossarium:0.5.10": print-glossary, register-glossary
 
 #let glossar(acronyms) = {
   heading(outlined: false, numbering: none)[Abkürzungsverzeichnis]
-
 
   let default-print-title(entry) = {
     let caption = []
@@ -117,7 +113,6 @@
       #parbreak()
     ]
   }
-
 
   register-glossary(acronyms)
 

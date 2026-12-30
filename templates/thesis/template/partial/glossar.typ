@@ -1,15 +1,11 @@
-#import "@preview/glossarium:0.5.10": (
-  register-glossary,
-  print-glossary,
-)
+#import "@preview/glossarium:0.5.10": print-glossary, register-glossary
 #import "../languages.typ": get-text
 
 #let glossar(acronyms, language: "de") = {
   heading(outlined: false, numbering: none)[#get-text(
-      "abbreviations",
-      language,
-    )]
-
+    "abbreviations",
+    language,
+  )]
 
   let default-print-title(entry) = {
     let caption = []
@@ -121,7 +117,6 @@
       #parbreak()
     ]
   }
-
 
   register-glossary(acronyms)
 
