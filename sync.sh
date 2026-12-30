@@ -3,12 +3,11 @@ set -euo pipefail
 
 # Run from any directory; override the packages checkout when needed.
 TEMPLATES_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/check-versions.sh
 source "$TEMPLATES_REPO/scripts/check-versions.sh"
 PACKAGES_REPO="${PACKAGES_REPO:-$HOME/dev/typst-packages}"
 SOURCE_REPO="typst/typst-packages"
 TARGET_REPO="alex289/typst-packages"
-
-warn() { printf '%bWARN: %s%b\n' "$YELLOW" "$1" "$NC"; }
 
 usage() {
   cat <<'EOF'
@@ -91,7 +90,7 @@ if [ -n "$packages_status" ]; then
 fi
 
 # Check against refreshed upstream main before changing either release's files.
-cd "$PACKAGES_REPO"
+cd "$PACKAGES_REPO" || exit 1
 gh repo sync "$TARGET_REPO" --source "$SOURCE_REPO"
 git checkout main
 git pull --ff-only

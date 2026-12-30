@@ -1,4 +1,5 @@
 fonts
 .DS_Store
 main.pdf
+build/
 __pycache__/

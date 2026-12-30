@@ -47,7 +47,6 @@
 
   set document(title: title, author: author, date: date, keywords: keywords)
 
-
   set text(ligatures: false)
 
   set page("a4")
@@ -218,9 +217,9 @@
 
   set par(leading: 1em)
   heading(outlined: false, numbering: none)[#get-text(
-      "table-of-contents",
-      language,
-    )]
+    "table-of-contents",
+    language,
+  )]
   show outline.entry: it => link(
     it.element.location(),
     [#it.indented(it.prefix(), it.inner()) #v(12pt, weak: true)],
@@ -238,16 +237,16 @@
     } else {
       if it.element.supplement.text == get-text("section", language) {
         [#outline.entry(
-            it.level,
-            it.element,
-            fill: "",
-          ) <modified-entry>]
+          it.level,
+          it.element,
+          fill: "",
+        ) <modified-entry>]
       } else {
         [#outline.entry(
-            it.level,
-            it.element,
-            fill: "",
-          ) <modified-entry>]
+          it.level,
+          it.element,
+          fill: "",
+        ) <modified-entry>]
       }
     }
   }
@@ -306,7 +305,6 @@
   set heading(numbering: "1.1")
   counter(heading).update(0)
 
-
   // add pagebreak before each level 1 heading (except for first heading after outline)
   show heading.where(level: 1): it => {
     if counter(heading).at(it.location()).first() != 1 {
@@ -317,7 +315,6 @@
 
   // start of actual writing
   body
-
 
   // -------- Predefined pages --------
 

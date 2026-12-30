@@ -37,17 +37,15 @@
   v(0.7cm)
   stack(
     spacing: 2mm,
-    [#place-location, #get-text("date-prefix", language)#date.display(
-        "[day].[month].[year]",
-      ),],
+    [#place-location, #get-text("date-prefix", language)#date.display("[day].[month].[year]"),],
     line(length: 100%, stroke: 0.5pt),
     if (signature != none) {
       [#place(
-          top + left,
-          dx: 300pt,
-          dy: -50pt,
-          signature,
-        )]
+        top + left,
+        dx: 300pt,
+        dy: -50pt,
+        signature,
+      )]
     },
     [#text(8pt)[#get-text("place-date-signature", language)]],
   )

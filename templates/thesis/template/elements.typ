@@ -63,7 +63,7 @@
       ),
       align(left)[_ #heading_near_to_here _],
       pageNum,
-      grid.hline()
+      grid.hline(),
     ),
   )
 }

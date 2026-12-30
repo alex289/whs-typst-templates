@@ -89,16 +89,16 @@
     } else {
       if it.element.supplement.text == "Abschnitt" {
         [#outline.entry(
-            it.level,
-            it.element,
-            fill: "",
-          ) <modified-entry>]
+          it.level,
+          it.element,
+          fill: "",
+        ) <modified-entry>]
       } else {
         [#outline.entry(
-            it.level,
-            it.element,
-            fill: "",
-          ) <modified-entry>]
+          it.level,
+          it.element,
+          fill: "",
+        ) <modified-entry>]
       }
     }
   }
@@ -123,7 +123,7 @@
       ),
       align(left)[_ #title _],
       align(right)[#image("images/logo.png", width: 30%)],
-      grid.hline()
+      grid.hline(),
     ),
   )
 
