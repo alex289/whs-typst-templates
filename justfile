@@ -12,9 +12,9 @@ fmt-check:
 
 # Check shell script syntax and run shellcheck when available
 lint:
-    bash -n sync.sh scripts/check-versions.sh scripts/build-examples.sh
+    bash -n sync.sh scripts/check-versions.sh scripts/build-examples.sh scripts/release-notes.sh scripts/release.sh
     @if command -v shellcheck >/dev/null 2>&1; then \
-        shellcheck -x sync.sh scripts/check-versions.sh scripts/build-examples.sh; \
+        shellcheck -x sync.sh scripts/check-versions.sh scripts/build-examples.sh scripts/release-notes.sh scripts/release.sh; \
     else \
         echo "shellcheck not installed (skipping)"; \
     fi
@@ -23,7 +23,7 @@ lint:
 versions:
     bash scripts/check-versions.sh
 
-# Run sync script unit tests
+# Run sync and release script unit tests
 test:
     python3 -m unittest discover -s tests -v
 

@@ -24,15 +24,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check script syntax
-        run: bash -n sync.sh scripts/check-versions.sh scripts/build-examples.sh
+        run: bash -n sync.sh scripts/check-versions.sh scripts/build-examples.sh scripts/release-notes.sh scripts/release.sh
 
       - name: Lint shell scripts
-        run: shellcheck -x sync.sh scripts/check-versions.sh scripts/build-examples.sh
+        run: shellcheck -x sync.sh scripts/check-versions.sh scripts/build-examples.sh scripts/release-notes.sh scripts/release.sh
 
       - name: Check example versions
         run: bash scripts/check-versions.sh
 
-      - name: Test sync workflow
+      - name: Test sync and release scripts
         run: python3 -m unittest discover -s tests -v
 
   format:

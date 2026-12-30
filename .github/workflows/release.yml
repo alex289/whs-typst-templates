@@ -1,0 +1,47 @@
+name: Release
+
+# Run by hand once Typst Universe has accepted a version. Releases every template
+# version that is on Universe and has no tag yet; pending versions are skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit to release (default is the latest main)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0 # tags and history for the release notes
+
+      - name: Install Typst
+        uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        with:
+          typst-version: latest
+
+      - name: Install document fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-texgyre fonts-firacode
+
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TYPST_FONT_PATHS: /usr/share/texmf/fonts/opentype
+        run: bash scripts/release.sh

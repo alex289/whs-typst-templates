@@ -60,3 +60,20 @@ requests. To run that check locally without syncing, use `bash scripts/check-ver
 Sync requires Git, the GitHub CLI (`gh`), and clean working trees in both repositories.
 The packages checkout defaults to `~/dev/typst-packages`; set `PACKAGES_REPO` to use
 another path. The script asks before pushing the packages branch.
+
+## GitHub releases
+
+Each template has its own releases, tagged `thesis-v<version>` and
+`assignment-v<version>`. Once the packages pull request is merged and the version
+is on Typst Universe, push the bump commit to `main` and start the
+[Release workflow](.github/workflows/release.yml) from the Actions tab or with:
+
+```bash
+gh workflow run release.yml
+```
+
+It releases every template version that is on Typst Universe and has no tag yet,
+with the rendered example PDF and the commits that touched that template since its
+previous release. Versions still in review are skipped, and the run fails if there
+is nothing to release. The latest `main` is tagged by default; if it already
+contains newer template changes, pass the released commit with `-f commit=<full sha>`.
